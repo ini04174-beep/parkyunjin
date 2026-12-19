@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>박윤진 · Park Yun Jin</title>
+<style>
+  :root {
+    --bg: #FBF9F5;
+    --surface: #F4F0E8;
+    --ink: #242320;
+    --ink-soft: #5C5952;
+    --ink-faint: #8E8980;
+    --accent: #567674;
+    --line: rgba(154, 123, 86, 0.18);
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font-serif: 'Bodoni Moda', 'Hahmlet', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412;
+      --surface: #1E1C19;
+      --ink: #F2EFE8;
+      --ink-soft: #B9B4AA;
+      --ink-faint: #7E7970;
+      --accent: #8CB0AD;
+      --line: rgba(242, 239, 232, 0.12);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+
+  /* Top minimal bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    max-width: 1080px; margin: 0 auto;
+  }
+
+  .wordmark {
+    font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--ink); text-decoration: none; cursor: pointer;
+  }
+
+  .top-right {
+    display: flex; align-items: center; gap: 18px;
+  }
+
+  .lang-btn {
+    border: none; background: transparent;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    color: var(--ink-faint); cursor: pointer; padding: 4px 2px;
+  }
+  .lang-btn.active { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  .menu-btn {
+    width: 30px; height: 24px; border: none; background: transparent;
+    cursor: pointer; padding: 0; display: flex; flex-direction: column;
+    justify-content: center; gap: 7px;
+  }
+  .menu-btn span {
+    display: block; width: 100%; height: 1.5px; background: var(--ink);
+    transition: transform 0.2s ease;
+  }
+
+  /* Full-screen white overlay menu */
+  .menu-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: var(--bg);
+    display: none; flex-direction: column;
+    padding: 18px 22px calc(32px + env(safe-area-inset-bottom));
+  }
+  .menu-overlay.open { display: flex; }
+
+  .menu-top {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1080px; width: 100%; margin: 0 auto;
+  }
+  .close-x {
+    border: none; background: transparent; color: var(--ink);
+    font-size: 28px; font-weight: 300; line-height: 1; cursor: pointer; padding: 4px;
+  }
+
+  .menu-body {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px;
+    text-align: center;
+  }
+  .menu-item {
+    border: none; background: transparent; color: var(--ink);
+    font-size: 28px; font-weight: 400; letter-spacing: -0.02em;
+    cursor: pointer; padding: 4px 12px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .menu-item:hover { opacity: 0.6; }
+  .menu-back {
+    border: none; background: transparent; color: var(--ink-faint);
+    font-size: 22px; font-weight: 400; cursor: pointer; margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  /* Main views */
+  main {
+    max-width: 960px; margin: 0 auto;
+    padding: 12px 22px calc(64px + env(safe-area-inset-bottom));
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Home view */
+  .home-stage {
+    min-height: calc(100dvh - 180px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 24px 0 40px;
+  }
+  .sig-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid var(--accent);
+    display: inline-block;
+  }
+  .sig-sub {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.08em;
+    color: var(--ink-faint); margin-bottom: 34px;
+  }
+  .home-artwork {
+    max-width: 680px; width: 100%; cursor: pointer;
+  }
+  .home-artwork img {
+    width: 100%; height: auto; display: block;
+  }
+  .home-cap {
+    margin-top: 14px; font-size: 12px; color: var(--ink-faint);
+    font-family: var(--font-mono);
+  }
+  .home-cta {
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    background: transparent; color: var(--ink);
+    padding: 10px 22px; border-radius: 999px;
+    font-size: 13px; cursor: pointer;
+  }
+
+  /* Page header */
+  .page-head {
+    padding: 20px 0 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+  }
+  .page-head h1 {
+    font-family: var(--font-serif); font-size: 30px; font-weight: 500; margin: 0;
+  }
+  .page-head span {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint);
+  }
+
+  /* Statement & About */
+  .prose {
+    max-width: 660px; font-size: 15px; line-height: 1.9; color: var(--ink);
+  }
+  .prose p { margin: 0 0 20px; }
+
+  /* CV */
+  .cv-wrap {
+    max-width: 720px; display: grid; gap: 34px;
+  }
+  .cv-sec h3 {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--ink-faint); margin: 0 0 12px;
+  }
+  .cv-list { list-style: none; margin: 0; padding: 0; }
+  .cv-list li {
+    display: grid; grid-template-columns: 64px 1fr; gap: 12px;
+    padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line);
+  }
+  .cv-yr { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); }
+
+  /* Works grid */
+  .yr-pills {
+    display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .yr-pill {
+    border: none; background: transparent; color: var(--ink-faint);
+    font-size: 15px; padding: 4px 0; cursor: pointer;
+  }
+  .yr-pill.active {
+    color: var(--ink); font-weight: 600;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .works-grid {
+    display: grid; grid-template-columns: 1fr; gap: 36px;
+  }
+  @media (min-width: 680px) {
+    .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 32px; }
+  }
+  .work-item { cursor: pointer; }
+  .work-item img {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: contain;
+    background: var(--surface); display: block;
+  }
+  .work-meta { margin-top: 10px; }
+  .work-title { font-size: 14px; font-weight: 600; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .work-spec { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+  .sold-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #C0392B; display: inline-block; flex-shrink: 0;
+  }
+
+  /* Contact */
+  .contact-box {
+    max-width: 560px; padding: 28px 0;
+  }
+  .contact-link {
+    display: inline-block; margin-top: 16px;
+    border: 1px solid var(--ink); color: var(--ink);
+    padding: 10px 20px; border-radius: 999px;
+    text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+
+  /* Footer */
+  footer {
+    max-width: 960px; margin: 48px auto 0;
+    padding: 20px 22px calc(28px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+    font-size: 12px; color: var(--ink-faint);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(12, 12, 11, 0.94); color: #F5F4F0;
+    display: none; flex-direction: column;
+    padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .lightbox.open { display: flex; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 12px; }
+  .lb-close { border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 14px 0; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .lb-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .lb-nav button { border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 12px; }
+
+  .lang-en { display: none; }
+  body.en .lang-ko { display: none; }
+  body.en .lang-en { display: block; }
+  body.en span.lang-en { display: inline; }
+  body.en span.lang-ko { display: none; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" onclick="go('home')">parkyunjin</a>
+    <div class="top-right">
+      <div>
+        <button type="button" class="lang-btn active" id="btn-ko" onclick="setLang('ko')">KR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+      <button type="button" class="menu-btn" aria-label="Menu" onclick="openMenu()">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu-overlay" id="menu-overlay">
+    <div class="menu-top">
+      <span class="wordmark" onclick="go('home')">parkyunjin</span>
+      <button type="button" class="close-x" onclick="closeMenu()" aria-label="Close">×</button>
+    </div>
+    <div class="menu-body" id="menu-root">
+      <button class="menu-item" onclick="go('home')">Home</button>
+      <button class="menu-item" onclick="go('about')">About</button>
+      <button class="menu-item" onclick="go('cv')">CV</button>
+      <button class="menu-item" onclick="go('statement')">Statement</button>
+      <button class="menu-item" onclick="showArtworkMenu()">Art work <span>›</span></button>
+      <button class="menu-item" onclick="go('contact')">Contact</button>
+    </div>
+    <div class="menu-body" id="menu-art" style="display:none">
+      <button class="menu-back" onclick="showRootMenu()">‹ 뒤로</button>
+      <button class="menu-item" onclick="openWorks('all')">All Works</button>
+      <button class="menu-item" onclick="openWorks('2026')">2026</button>
+      <button class="menu-item" onclick="openWorks('2025')">2025</button>
+      <button class="menu-item" onclick="openWorks('2024')">2024</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="view active" id="view-home">
+      <div class="home-stage">
+        <div class="sig-name">Park Yun Jin</div>
+        <div class="sig-sub">OIL ON CANVAS · SEOUL</div>
+        <div class="home-artwork" onclick="openWorks('all')">
+          <img src="works/p01_1.jpg" alt="그림 앞에서 우리는 장면이 되었다">
+          <div class="home-cap">그림 앞에서 우리는 장면이 되었다 · 145.5 × 97.0 cm · 2026</div>
+        </div>
+        <button class="home-cta" onclick="openWorks('all')">
+          <span class="lang-ko">작품 전체 보기 (33)</span>
+          <span class="lang-en">View All Works (33)</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="view" id="view-about">
+      <div class="page-head">
+        <h1>About</h1>
+        <span>박윤진 · Park Yun Jin</span>
+      </div>
+      <div class="prose lang-ko">
+        <p><strong>박윤진 (b. 1997, Seoul)</strong></p>
+        <p>유화물감을 담은 주사기로 점과 선을 쌓아 올려 동물의 질감을 만들고, 붓질과 긁기 기법이 공존하는 화면 위에 인간이 부재한 평온한 일상을 그립니다.</p>
+        <p>홍익대학교 일반대학원 회화과를 졸업하고 한남대학교 회화과를 졸업했습니다. 서울과 대전을 중심으로 개인전 8회, 단체전 13회, 아트페어 10회에 참여했습니다.</p>
+      </div>
+      <div class="prose lang-en">
+        <p><strong>Park Yun Jin (b. 1997, Seoul)</strong></p>
+        <p>Building tactile animal fur through syringe-piped dots and lines of oil paint, contrasted against brushed and scraped interiors where animals live quietly beyond human control.</p>
+        <p>She holds an M.F.A. in Painting from Hongik University (Seoul) and a B.F.A. in Painting from Hannam University (Daejeon), with 8 solo exhibitions, 13 group exhibitions, and 10 art fairs.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-statement">
+      <div class="page-head">
+        <h1>Statement</h1>
+        <span class="lang-ko">작업 노트</span>
+        <span class="lang-en">Artist Statement</span>
+      </div>
+      <div class="prose lang-ko">
+        <p>나의 작업은 인간이 부재한 세계에서 동물들이 스스로 삶의 주체가 되어 살아가는 풍경을 그리는 데서 출발한다. 화면 속 동물들은 인간의 보호나 통제에서 벗어나 각자의 일상을 꾸리고 관계를 맺으며 하나의 공동체를 이루어 간다. 이들은 음식을 나누고, 휴식을 취하고, 예술을 감상하는 등 우리에게 익숙한 활동을 이어간다.</p>
+        <p>작품 속 동물들은 유화물감을 담은 주사기로 점과 선을 반복해서 쌓아 올리는 방식으로 표현된다. 본래 의료적 도구인 주사기는 작업 안에서 생명을 돌보고 치유하는 의미를 지닌 회화적 도구로 전환된다. 수많은 선이 중첩되며 형성되는 고유한 질감은 동물들에게 물리적인 존재감을 부여한다.</p>
+        <p>최근에는 뮤지엄 시리즈를 통해 미술관을 찾고 작품을 감상하는 동물들로 예술을 바라보는 주체에 대한 질문을 던진다. 익숙한 명화 속 인간을 동물로 치환하는 과정은 기존 이미지에 새로운 서사를 부여하며, 인간 중심의 시선을 낯설게 만든다.</p>
+        <p>나의 작업은 밝고 부드러운 색채와 평온한 일상의 장면을 통해 모든 존재가 저마다의 삶을 영위하고 공존할 수 있는 세계의 가능성을 이야기하고자 한다.</p>
+      </div>
+      <div class="prose lang-en">
+        <p>My practice begins by imagining landscapes where animals exist as autonomous subjects in a world without human presence. Freed from human protection or control, the animals on the canvas build their own routines, share meals, rest, and contemplate art.</p>
+        <p>Each animal is constructed by repeatedly layering dots and lines of oil paint through a syringe. Originally a medical instrument, the syringe becomes a painterly tool of care and healing, giving the animals sculptural relief against brushed and scraped architecture.</p>
+        <p>In my recent <em>Museum</em> series, animals visit galleries and study canonical paintings, raising quiet questions about who holds the gaze in art history and unsettling our anthropocentric habits of seeing.</p>
+        <p>Through soft palettes and unhurried scenes, my paintings invite viewers to imagine a world where every presence can coexist.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-cv">
+      <div class="page-head">
+        <h1>CV</h1>
+        <span>박윤진 Park Yun Jin (b. 1997)</span>
+      </div>
+      <div class="cv-wrap lang-ko">
+        <div class="cv-sec">
+          <h3>Education</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">석사</span><span>홍익대학교 일반대학원 회화과 졸업</span></li>
+            <li><span class="cv-yr">학사</span><span>한남대학교 회화과 졸업</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Awards</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2023</span><span>워킹하우스 뉴욕 &lt;셀프메이드 지니어스 공모전&gt; 최우수상</span></li>
+            <li><span class="cv-yr">2023</span><span>이랜드갤러리 ‘출전우수작품 공모전’ 우수작가상</span></li>
+            <li><span class="cv-yr">2021</span><span>서리풀 ART FOR ART</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Solo Exhibition</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>아이엠갤러리 박윤진 초대개인전 &lt;우리 사이의 온기&gt;</span></li>
+            <li><span class="cv-yr">2026</span><span>포브갤러리 박윤진 초대개인전 &lt;An Atlas of Things That Remain&gt;</span></li>
+            <li><span class="cv-yr">2026</span><span>아이엠갤러리 박윤진 특별전 &lt;여름, 가장 푸른 위로&gt;</span></li>
+            <li><span class="cv-yr">2025</span><span>포브갤러리 박윤진 초대개인전 &lt;Friday Afternoon&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>포브갤러리 박윤진 초대개인전 &lt;(Good to see you in) Our World&gt;</span></li>
+            <li><span class="cv-yr">2023</span><span>갤러리민정 박윤진 초대개인전 &lt;Soulmate&gt;</span></li>
+            <li><span class="cv-yr">2023</span><span>레드엘갤러리 박윤진 개인전 &lt;강아지의 눈으로&gt;</span></li>
+            <li><span class="cv-yr">2022</span><span>대전 MBC m 갤러리 박윤진 개인전 &lt;관계:시작&gt;</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Art Fair</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>DIAF / THE SELECT ARTFAIR</span></li>
+            <li><span class="cv-yr">2025</span><span>ART X SEOUL</span></li>
+            <li><span class="cv-yr">2024</span><span>뱅크아트페어 / 어반브레이크 오픈콜 / 브리즈아트페어</span></li>
+            <li><span class="cv-yr">2023</span><span>조형아트페어</span></li>
+            <li><span class="cv-yr">2022</span><span>브리즈아트페어</span></li>
+            <li><span class="cv-yr">2021</span><span>아시아프</span></li>
+            <li><span class="cv-yr">2020</span><span>아시아프</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Group Exhibition</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>퍼블릭갤러리 X sono pet &lt;저마다의 계절&gt;</span></li>
+            <li><span class="cv-yr">2025</span><span>광명문화재단 기획 반려동물전 &lt;나의 반려(伴侶)에게&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>포브갤러리 &lt;GOODBYE 2024&gt; / 2인전 &lt;Time to be together&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>구리문화재단 7인전 / GS 타워 더 스트릿 갤러리 2인전 / UNITED PROJECT ART</span></li>
+            <li><span class="cv-yr">2023</span><span>비디갤러리 초대 4인전 &lt;Beyond My Dreams&gt;</span></li>
+            <li><span class="cv-yr">2022</span><span>이랜드 갤러리 헤이리 / 울산 현대백화점 X Collabo Collage / 대전 신세계 X 서울옥션 / 예술의전당 청년미술상점</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cv-wrap lang-en">
+        <div class="cv-sec">
+          <h3>Education</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">M.F.A.</span><span>Painting, Graduate School of Hongik University, Seoul</span></li>
+            <li><span class="cv-yr">B.F.A.</span><span>Painting, Hannam University, Daejeon</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Awards</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2023</span><span>Grand Prize, Working House New York &lt;Self-Made Genius&gt;</span></li>
+            <li><span class="cv-yr">2023</span><span>Excellence Artist Award, E-Land Gallery</span></li>
+            <li><span class="cv-yr">2021</span><span>Seoripul ART FOR ART</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Solo Exhibitions</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>I.M Gallery — &lt;Warmth Between Us&gt;</span></li>
+            <li><span class="cv-yr">2026</span><span>Forb Gallery — &lt;An Atlas of Things That Remain&gt;</span></li>
+            <li><span class="cv-yr">2026</span><span>I.M Gallery — &lt;Summer, the Bluest Comfort&gt;</span></li>
+            <li><span class="cv-yr">2025</span><span>Forb Gallery — &lt;Friday Afternoon&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>Forb Gallery — &lt;(Good to see you in) Our World&gt;</span></li>
+            <li><span class="cv-yr">2023</span><span>Gallery Minjung — &lt;Soulmate&gt;</span></li>
+            <li><span class="cv-yr">2023</span><span>RedL Gallery — &lt;Through the Eyes of a Dog&gt;</span></li>
+            <li><span class="cv-yr">2022</span><span>Daejeon MBC m Gallery — &lt;Relationship: Beginning&gt;</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Art Fairs</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>DIAF / THE SELECT ARTFAIR</span></li>
+            <li><span class="cv-yr">2025</span><span>ART X SEOUL</span></li>
+            <li><span class="cv-yr">2024</span><span>Bank Art Fair / Urban Break Open Call / Breeze Art Fair</span></li>
+            <li><span class="cv-yr">2023</span><span>PLAS (Sculpture &amp; Contemporary Art Fair)</span></li>
+            <li><span class="cv-yr">2022</span><span>Breeze Art Fair</span></li>
+            <li><span class="cv-yr">2021</span><span>ASYAAF</span></li>
+            <li><span class="cv-yr">2020</span><span>ASYAAF</span></li>
+          </ul>
+        </div>
+        <div class="cv-sec">
+          <h3>Selected Group Exhibitions</h3>
+          <ul class="cv-list">
+            <li><span class="cv-yr">2026</span><span>Public Gallery × Sono Pet &lt;Each Season of Our Own&gt;</span></li>
+            <li><span class="cv-yr">2025</span><span>Gwangmyeong Cultural Foundation &lt;To My Companion&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>Forb Gallery &lt;GOODBYE 2024&gt; / &lt;Time to be together&gt;</span></li>
+            <li><span class="cv-yr">2024</span><span>Guri Cultural Foundation / GS Tower The Street Gallery / UNITED PROJECT ART</span></li>
+            <li><span class="cv-yr">2023</span><span>BD Gallery &lt;Beyond My Dreams&gt;</span></li>
+            <li><span class="cv-yr">2022</span><span>E-Land Gallery Heyri / Hyundai Dept. Store Ulsan / Daejeon Shinsegae × Seoul Auction / Seoul Arts Center</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-works">
+      <div class="page-head">
+        <h1>Art work</h1>
+        <span id="work-count">33 WORKS</span>
+      </div>
+      <div class="yr-pills">
+        <button class="yr-pill active" data-yr="all" onclick="filterYr('all')">All</button>
+        <button class="yr-pill" data-yr="2026" onclick="filterYr('2026')">2026</button>
+        <button class="yr-pill" data-yr="2025" onclick="filterYr('2025')">2025</button>
+        <button class="yr-pill" data-yr="2024" onclick="filterYr('2024')">2024</button>
+      </div>
+      <div class="works-grid" id="gallery"></div>
+    </section>
+
+    <section class="view" id="view-contact">
+      <div class="page-head">
+        <h1>Contact</h1>
+        <span>Park Yun Jin</span>
+      </div>
+      <div class="contact-box">
+        <p class="lang-ko">전시 · 작품 소장 · 협업 문의용 인스타그램 아이디나 이메일을 알려주시면 바로 연결해 드려요.</p>
+        <p class="lang-en">Share your Instagram handle or studio email to connect direct gallery &amp; collector inquiries.</p>
+        <a class="contact-link" href="prompt:포트폴리오 홈페이지 Contact에 내 인스타 아이디랑 이메일 추가해줘">
+          <span class="lang-ko">인스타 · 이메일 연결하기</span>
+          <span class="lang-en">Connect Instagram / Email</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Park Yun Jin. All rights reserved.</span>
+    <span>Seoul, Korea</span>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lb-top">
+      <span id="lb-count">1 / 33</span>
+      <button type="button" class="lb-close" onclick="closeLightbox()">✕</button>
+    </div>
+    <div class="lb-stage"><img id="lb-img" src="" alt=""></div>
+    <div class="lb-foot">
+      <div>
+        <div id="lb-title" style="font-size:15px;font-weight:600"></div>
+        <div id="lb-spec" style="font-size:12px;opacity:.7;font-family:var(--font-mono)"></div>
+      </div>
+      <div class="lb-nav">
+        <button type="button" onclick="stepLightbox(-1)">←</button>
+        <button type="button" onclick="stepLightbox(1)">→</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const WORKS = [
+  { img: 'works/p01_1.jpg', title: '그림 앞에서 우리는 장면이 되었다', size: '145.5 × 97.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p02_1.jpg', title: 'The way we looks', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p03_1.jpg', title: 'Before the Opening', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p04_1.jpg', title: 'A Little Longer', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2026', sold: true },
+  { img: 'works/p05_1.jpg', title: 'The way we looks II', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p06_1.jpg', title: 'Who’s Looking at Whom?', size: '53.0 × 72.7 cm', medium: 'Oil on canvas', year: '2026', sold: true },
+  { img: 'works/p07_1.jpg', title: 'Self-Portrait with Portrait of Paul', size: '53.0 × 41.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p08_1.jpg', title: '사유의 끝에는 생선이 있었다', size: '40.9 × 53.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p09_1.jpg', title: '심야의 온기', size: '97.0 × 162.2 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p10_1.jpg', title: '머무는 것들의 도감 시리즈', size: '15.0 × 15.0 cm (each)', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p11_1.jpg', title: '머무는 것들의 도감 시리즈 (부분 1)', size: '15.0 × 15.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p12_1.jpg', title: '머무는 것들의 도감 시리즈 (전시 전경)', size: '15.0 × 15.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p13_1.jpg', title: '식탁의 기록 series I', size: '34.0 × 19.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p14_1.jpg', title: '식탁의 기록 series II', size: '25.0 × 18.0 cm', medium: 'Oil on canvas', year: '2026' },
+  { img: 'works/p15_1.jpg', title: '식탁의 기록 series III', size: '25.0 × 18.0 cm', medium: 'Oil on canvas', year: '2026', sold: true },
+  { img: 'works/p16_1.jpg', title: '식탁의 기록 series IV', size: '23.0 × 16.0 cm', medium: 'Oil on canvas', year: '2026', sold: true },
+  { img: 'works/p17_1.jpg', title: 'Friday Afternoon', size: '162.2 × 112.1 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p18_1.jpg', title: 'The Story Begins in the Kitchen', size: '97.0 × 145.5 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p19_1.jpg', title: 'Gardener', size: '97.0 × 145.5 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p20_1.jpg', title: 'Sunset glow', size: '145.5 × 97.0 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p21_1.jpg', title: 'In the Warmth of Time', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2025', sold: true },
+  { img: 'works/p22_1.jpg', title: 'Blue Hour', size: '72.7 × 91.0 cm', medium: 'Oil on canvas', year: '2025', sold: true },
+  { img: 'works/p23_1.jpg', title: 'Stitched Life', size: '91.0 × 65.2 cm', medium: 'Oil on canvas', year: '2025', sold: true },
+  { img: 'works/p24_1.jpg', title: 'midnight swings', size: '72.7 × 53.0 cm', medium: 'Oil on canvas', year: '2025', sold: true },
+  { img: 'works/p25_1.jpg', title: 'Morning news', size: '53.0 × 72.7 cm', medium: 'Oil on canvas', year: '2025', sold: true },
+  { img: 'works/p26_1.jpg', title: '사적인 오후', size: '90.9 × 60.6 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p27_1.jpg', title: 'Furry Film Fest', size: '65.1 × 90.9 cm', medium: 'Oil on canvas', year: '2025' },
+  { img: 'works/p28_1.jpg', title: '심야식당', size: '97.0 × 162.2 cm', medium: 'Oil on canvas', year: '2024', sold: true },
+  { img: 'works/p29_1.jpg', title: '힐링이 필요해', size: '162.2 × 130.3 cm', medium: 'Oil on canvas', year: '2024', sold: true },
+  { img: 'works/p30_1.jpg', title: '5월의 어느날', size: '97.0 × 162.2 cm', medium: 'Oil on canvas', year: '2024' },
+  { img: 'works/p31_1.jpg', title: '나를 믿나요?', size: '53.0 × 40.9 cm', medium: 'Oil on canvas', year: '2024', sold: true },
+  { img: 'works/p32_1.jpg', title: "I don't care", size: '53.0 × 40.9 cm', medium: 'Oil on canvas', year: '2024', sold: true },
+  { img: 'works/p33_1.jpg', title: 'fair play', size: '60.6 × 90.9 cm', medium: 'Oil on canvas', year: '2024', sold: true }
+];
+
+let activeYr = 'all', visibleList = WORKS, lbIndex = 0;
+
+function setLang(lang) {
+  document.body.classList.toggle('en', lang === 'en');
+  document.getElementById('btn-ko').classList.toggle('active', lang === 'ko');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  try { sessionStorage.setItem('pf_lang', lang); } catch(e) {}
+}
+
+function openMenu() {
+  showRootMenu();
+  document.getElementById('menu-overlay').classList.add('open');
+}
+function closeMenu() {
+  document.getElementById('menu-overlay').classList.remove('open');
+}
+function showArtworkMenu() {
+  document.getElementById('menu-root').style.display = 'none';
+  document.getElementById('menu-art').style.display = 'flex';
+}
+function showRootMenu() {
+  document.getElementById('menu-art').style.display = 'none';
+  document.getElementById('menu-root').style.display = 'flex';
+}
+
+function go(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+
+function openWorks(yr) {
+  filterYr(yr);
+  go('works');
+}
+
+function filterYr(yr) {
+  activeYr = yr;
+  document.querySelectorAll('.yr-pill').forEach(b => b.classList.toggle('active', b.dataset.yr === yr));
+  visibleList = WORKS.filter(w => yr === 'all' || w.year === yr);
+  document.getElementById('work-count').textContent = `${visibleList.length} WORKS`;
+  const g = document.getElementById('gallery');
+  g.innerHTML = '';
+  visibleList.forEach((w, idx) => {
+    const el = document.createElement('article');
+    el.className = 'work-item';
+    el.innerHTML = `
+      <img src="${w.img}" alt="${w.title}" loading="lazy">
+      <div class="work-meta">
+        <div class="work-title">${w.title}${w.sold ? '<span class="sold-dot" aria-label="Sold" title="Sold"></span>' : ''}</div>
+        <div class="work-spec">${w.size} · ${w.medium}, ${w.year}</div>
+      </div>`;
+    el.onclick = () => openLightbox(idx);
+    g.appendChild(el);
+  });
+}
+
+function openLightbox(idx) {
+  lbIndex = idx; updateLightbox();
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function stepLightbox(d) {
+  lbIndex = (lbIndex + d + visibleList.length) % visibleList.length;
+  updateLightbox();
+}
+function updateLightbox() {
+  const w = visibleList[lbIndex];
+  document.getElementById('lb-count').textContent = `${lbIndex + 1} / ${visibleList.length}`;
+  document.getElementById('lb-img').src = w.img;
+  document.getElementById('lb-title').innerHTML = `${w.title}` + (w.sold ? ' <span class="sold-dot" aria-label="Sold" title="Sold" style="vertical-align:middle;margin-left:6px"></span>' : '');
+  document.getElementById('lb-spec').textContent = `${w.size} · ${w.medium}, ${w.year}`;
+}
+
+try { if (sessionStorage.getItem('pf_lang') === 'en') setLang('en'); } catch(e) {}
+filterYr('all');
+</script>
+</body>
+</html>
